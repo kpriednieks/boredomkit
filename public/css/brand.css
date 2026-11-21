@@ -1,0 +1,94 @@
+:root {
+  --bk-dark: #24113a;      
+  --bk-yellow: #ffc72c;   
+  --bk-purple: #7b2fd6;    
+  --bk-bg: #fffdf7;        
+
+  --bs-body-font-family: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bs-body-color: var(--bk-dark);
+  --bs-body-bg: var(--bk-bg);
+  --bs-link-color: var(--bk-purple);
+  --bs-link-color-rgb: 123, 47, 214;
+  --bs-link-hover-color: var(--bk-dark);
+  --bs-link-hover-color-rgb: 36, 17, 58;
+}
+
+body {
+  font-family: var(--bs-body-font-family);
+  color: var(--bk-dark);
+  background-color: var(--bk-bg);
+}
+
+h1, h2, h3, h4, h5, h6,
+.display-1, .display-2, .display-3, .display-4, .display-5, .display-6,
+.navbar-brand {
+  font-family: "Fredoka", "Nunito", system-ui, sans-serif;
+  font-weight: 600;
+  color: var(--bk-dark);
+}
+
+.navbar.bg-light,
+.navbar {
+  background-color: #ffffff !important;
+  box-shadow: 0 2px 12px rgba(36, 17, 58, 0.06);
+}
+
+.navbar-brand img {
+  height: 56px;
+  width: auto;
+}
+
+.btn-outline-dark,
+.btn-brand {
+  --bs-btn-color: var(--bk-dark);
+  --bs-btn-bg: var(--bk-yellow);
+  --bs-btn-border-color: var(--bk-dark);
+  --bs-btn-hover-color: var(--bk-dark);
+  --bs-btn-hover-bg: #ffd75e;
+  --bs-btn-hover-border-color: var(--bk-dark);
+  --bs-btn-active-color: var(--bk-dark);
+  --bs-btn-active-bg: #f2b600;
+  --bs-btn-active-border-color: var(--bk-dark);
+  --bs-btn-focus-shadow-rgb: 123, 47, 214;
+  border-width: 2px;
+  border-radius: 999px;
+  font-weight: 700;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+
+.badge.bg-dark {
+  background-color: var(--bk-purple) !important;
+}
+
+.card,
+.card-img-top,
+img.img-fluid {
+  border-radius: 1rem;
+}
+
+.card {
+  border: none;
+  box-shadow: 0 4px 18px rgba(36, 17, 58, 0.08);
+}
+
+footer.bg-dark,
+.bg-dark {
+  background-color: var(--bk-dark) !important;
+}
+
+footer,
+footer p,
+footer a {
+  color: #fff4ea;
+}
+
+.section-title::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 5px;
+  margin-top: 0.5rem;
+  border-radius: 999px;
+  background: var(--bk-yellow);
+}
