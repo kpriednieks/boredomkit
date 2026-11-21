@@ -1,8 +1,8 @@
 :root {
-  --bk-dark: #24113a;      
-  --bk-yellow: #ffc72c;   
-  --bk-purple: #7b2fd6;    
-  --bk-bg: #fffdf7;        
+  --bk-dark: #24113a;
+  --bk-yellow: #ffc72c;
+  --bk-purple: #7b2fd6;
+  --bk-bg: #fffdf7;
 
   --bs-body-font-family: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
   --bs-body-color: var(--bk-dark);
@@ -81,6 +81,34 @@ footer,
 footer p,
 footer a {
   color: #fff4ea;
+}
+
+.cart-item-img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 0.75rem;
+  background: #ffffff;
+}
+
+.qty-btn {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  line-height: 1;
+  font-weight: 700;
+  border: 2px solid var(--bk-dark);
+  border-radius: 999px;
+  color: var(--bk-dark);
+  background: #ffffff;
+}
+
+.qty-btn:hover {
+  background: var(--bk-yellow);
+}
+
+.offcanvas {
+  background-color: var(--bk-bg);
 }
 
 .section-title::after {

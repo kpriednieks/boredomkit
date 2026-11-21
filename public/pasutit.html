@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="lv">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="robots" content="noindex" />
+        <title>Pasūtījums - Boredom Kit</title>
+        <link rel="icon" type="image/png" href="assets/favicon.png" />
+        <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+        <link href="css/styles.css" rel="stylesheet" />
+        <link href="css/brand.css" rel="stylesheet" />
+    </head>
+    <body>
+        <nav class="navbar navbar-light bg-light">
+            <div class="container px-4 px-lg-5">
+                <a class="navbar-brand" href="index.html"><img src="assets/logo.png" alt="Boredom Kit" /></a>
+                <a class="nav-link fw-bold" href="index.html"><i class="bi-arrow-left me-1"></i>Atpakaļ uz veikalu</a>
+            </div>
+        </nav>
+
+        <main class="container px-4 px-lg-5 my-5">
+
+            <section id="emptyState" class="text-center py-5" hidden>
+                <h1 class="fw-bolder mb-3">Grozs ir tukšs</h1>
+                <p class="mb-4">Vispirms pievieno grozam Boredom Kit.</p>
+                <a class="btn btn-outline-dark" href="index.html">Uz veikalu</a>
+            </section>
+
+            <section id="successState" class="py-4" hidden>
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <div class="card p-4 p-md-5">
+                            <h1 class="fw-bolder mb-3">Paldies par pasūtījumu! 🎉</h1>
+                            <p class="lead mb-2">Tava pasūtījuma numurs: <strong id="orderNumber"></strong></p>
+                            <p class="mb-4">Apstiprinājums nosūtīts uz tavu e-pastu.</p>
+                            <h2 class="h5 fw-bolder">Kā samaksāt</h2>
+
+                            <p class="mb-1">Summa: <strong id="orderTotal"></strong></p>
+                            <p class="mb-1">Saņēmējs: <strong>[vārds, uzvārds]</strong></p>
+                            <p class="mb-1">Konts: <strong>[IBAN]</strong></p>
+                            <p class="mb-4">Maksājuma mērķī norādi pasūtījuma numuru.</p>
+                            <p class="mb-0">Jautājumi? <a href="mailto:boredomkitsmu@gmail.com">boredomkitsmu@gmail.com</a></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="orderState">
+                <h1 class="fw-bolder mb-4">Pasūtījuma noformēšana</h1>
+                <div class="row gx-lg-5">
+                    <div class="col-lg-7 mb-5">
+                        <form id="orderForm" novalidate>
+                            <h2 class="h5 fw-bolder mb-3">Tavi dati</h2>
+                            <div class="mb-3">
+                                <label class="form-label" for="name">Vārds, uzvārds</label>
+                                <input class="form-control" id="name" name="name" type="text" autocomplete="name" maxlength="100" required />
+                                <div class="invalid-feedback">Lūdzu, ieraksti savu vārdu un uzvārdu.</div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="email">E-pasts</label>
+                                <input class="form-control" id="email" name="email" type="email" autocomplete="email" maxlength="200" required />
+                                <div class="invalid-feedback">Lūdzu, ieraksti derīgu e-pasta adresi.</div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label" for="phone">Tālrunis</label>
+                                <input class="form-control" id="phone" name="phone" type="tel" autocomplete="tel" pattern="[0-9+ \(\)\-]{8,20}" required />
+                                <div class="invalid-feedback">Lūdzu, ieraksti tālruņa numuru, piemēram, 20 000 000.</div>
+                            </div>
+
+                            <h2 class="h5 fw-bolder mb-3">Saņemšana</h2>
+
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="delivery" id="deliveryPickup" value="pickup" checked />
+                                <label class="form-check-label" for="deliveryPickup">
+                                    Saņemšu skolā - Profesionālā vidusskola “Victoria”, Meža iela 3, Rīga
+                                </label>
+                            </div>
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="radio" name="delivery" id="deliveryParcel" value="parcel" />
+                                <label class="form-check-label" for="deliveryParcel">Uz pakomātu</label>
+                            </div>
+                            <div class="mb-4" id="parcelField" hidden>
+                                <label class="form-label" for="parcelLocker">Pakomāts (nosaukums vai adrese)</label>
+                                <input class="form-control" id="parcelLocker" name="parcelLocker" type="text" maxlength="200" />
+                                <div class="invalid-feedback">Lūdzu, norādi pakomātu.</div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label" for="comment">Komentārs <span class="opacity-75">(nav obligāts)</span></label>
+                                <textarea class="form-control" id="comment" name="comment" rows="3" maxlength="500"></textarea>
+                            </div>
+
+                            <div class="visually-hidden" aria-hidden="true">
+                                <label for="website">Neaizpildīt</label>
+                                <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+                            </div>
+
+                            <div class="form-check mb-4">
+                                <input class="form-check-input" type="checkbox" id="consent" required />
+                                <label class="form-check-label" for="consent">
+                                    Piekrītu, ka mani dati tiek izmantoti tikai šī pasūtījuma izpildei
+                                    (<a href="privatuma.html">privātuma politika</a>).
+                                </label>
+                                <div class="invalid-feedback">Lai pasūtītu, jāpiekrīt.</div>
+                            </div>
+
+                            <div class="alert alert-danger" id="formError" role="alert" hidden></div>
+
+                            <button class="btn btn-outline-dark btn-lg w-100" type="submit" id="submitButton">
+                                <span class="spinner-border spinner-border-sm me-2" id="submitSpinner" hidden></span>
+                                Apstiprināt pasūtījumu
+                            </button>
+
+                            <p class="small opacity-75 mt-3 mb-0">Apmaksas informāciju redzēsi pēc pasūtījuma un saņemsi arī e-pastā.</p>
+                        </form>
+                    </div>
+
+                    <div class="col-lg-5">
+                        <div class="card p-4">
+                            <h2 class="h5 fw-bolder mb-3">Tavs pasūtījums</h2>
+                            <ul class="list-unstyled mb-3" id="summaryList"></ul>
+                            <div class="d-flex justify-content-between fs-5 fw-bold border-top pt-3">
+                                <span>Kopā</span>
+                                <span id="summaryTotal">€ -</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="py-5 bg-dark">
+            <div class="container px-4 px-lg-5 text-center">
+                <p class="h4 mb-2" style="font-family: 'Fredoka', sans-serif;">Boredom <span style="color: var(--bk-yellow)">Kit</span></p>
+                <p class="mb-1">Skolēnu mācību uzņēmums · Profesionālā vidusskola “Victoria”</p>
+                <p class="mb-0"><a href="mailto:boredomkitsmu@gmail.com">boredomkitsmu@gmail.com</a></p>
+            </div>
+        </footer>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="js/cart.js"></script>
+        <script src="js/checkout.js"></script>
+    </body>
+</html>
