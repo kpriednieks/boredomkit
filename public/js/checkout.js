@@ -106,6 +106,12 @@
 
             $("orderNumber").textContent = data.orderNumber || "";
             $("orderTotal").textContent = cart.formatPrice(Number(data.total) || cart.total());
+            const payment = data.payment || {};
+            const hasPayment = Boolean(payment.recipient && payment.iban);
+            $("paymentRecipient").textContent = payment.recipient || "";
+            $("paymentIban").textContent = payment.iban || "";
+            $("paymentDetails").hidden = !hasPayment;
+            $("paymentPending").hidden = hasPayment;
             cart.clear();
             form.reset();
             show("successState");

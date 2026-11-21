@@ -2,6 +2,15 @@ const PRODUCTS = {
     "boredom-kit": { name: "Boredom Kit", priceCents: 0 },
 };
 
+const SHOP = {
+    name: "Boredom Kit",
+    from: "Boredom Kit <pasutijumi@boredomkit.lv>",
+    teamEmail: "boredomkitsmu@gmail.com",
+    pickupPlace: "Profesionālā vidusskola “Victoria”, Meža iela 3, Rīga",
+    paymentRecipient: "",
+    paymentIban: "",
+};
+
 const MAX_QTY = 20;
 const MAX_BODY = 10000;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -26,8 +35,30 @@ function text(value, max) {
     return value.trim().slice(0, max);
 }
 
+function escapeHtml(value) {
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+export function euro(cents) {
+    return cents > 0 ? `${(cents / 100).toFixed(2).replace(".", ",")} €` : "-";
+}
+
 export function orderNumber(id) {
     return `BK-${1000 + id}`;
+}
+
+function paymentInfo() {
+    if (!SHOP.paymentRecipient || !SHOP.paymentIban) return null;
+    return { recipient: SHOP.paymentRecipient, iban: SHOP.paymentIban };
+}
+
+function deliveryText(order) {
+    return order.delivery === "parcel" ? `Pakomāts: ${order.parcelLocker}` : `Saņemšana skolā: ${SHOP.pickupPlace}`;
 }
 
 function validate(body) {
@@ -82,7 +113,161 @@ function validate(body) {
     };
 }
 
-async function createOrder(request, env) {
+function itemsTable(order) {
+    const rows = order.items
+        .map(
+            (item) => `
+            <tr>
+                <td style="padding:6px 0">${escapeHtml(item.name)} × ${item.qty}</td>
+                <td style="padding:6px 0;text-align:right">${euro(item.priceCents * item.qty)}</td>
+            </tr>`
+        )
+        .join("");
+    return `
+        <table style="width:100%;border-collapse:collapse;margin:12px 0">
+            ${rows}
+            <tr>
+                <td style="padding:10px 0;border-top:1px solid #ddd;font-weight:bold">Kopā</td>
+                <td style="padding:10px 0;border-top:1px solid #ddd;text-align:right;font-weight:bold">${euro(order.totalCents)}</td>
+            </tr>
+        </table>`;
+}
+
+function layout(title, body) {
+    return `<!DOCTYPE html>
+<html lang="lv">
+<body style="margin:0;background:#fffdf7;font-family:Arial,Helvetica,sans-serif;color:#24113a">
+    <div style="max-width:560px;margin:0 auto;padding:24px">
+        <h1 style="font-size:22px;margin:0 0 16px">${title}</h1>
+        ${body}
+        <p style="margin-top:32px;font-size:13px;color:#7a6a88">
+            Boredom Kit · Skolēnu mācību uzņēmums · Profesionālā vidusskola “Victoria”<br>
+            <a href="mailto:${SHOP.teamEmail}" style="color:#7b2fd6">${SHOP.teamEmail}</a>
+        </p>
+    </div>
+</body>
+</html>`;
+}
+
+export function buildCustomerEmail(order, number) {
+    const payment = paymentInfo();
+    const paymentHtml = payment
+        ? `<p style="margin:4px 0">Saņēmējs: <strong>${escapeHtml(payment.recipient)}</strong></p>
+           <p style="margin:4px 0">Konts: <strong>${escapeHtml(payment.iban)}</strong></p>
+           <p style="margin:4px 0">Summa: <strong>${euro(order.totalCents)}</strong></p>
+           <p style="margin:4px 0">Maksājuma mērķis: <strong>${number}</strong></p>`
+        : `<p style="margin:4px 0">Apmaksas informāciju tev drīzumā nosūtīsim atsevišķi.</p>`;
+    const paymentText = payment
+        ? `Saņēmējs: ${payment.recipient}\nKonts: ${payment.iban}\nSumma: ${euro(order.totalCents)}\nMaksājuma mērķis: ${number}`
+        : "Apmaksas informāciju tev drīzumā nosūtīsim atsevišķi.";
+
+    const html = layout(
+        "Paldies par pasūtījumu! 🎉",
+        `<p>Sveiki, ${escapeHtml(order.name)}!</p>
+         <p>Esam saņēmuši tavu pasūtījumu <strong>${number}</strong>.</p>
+         ${itemsTable(order)}
+         <p><strong>${escapeHtml(deliveryText(order))}</strong></p>
+         <h2 style="font-size:17px;margin:24px 0 8px">Kā samaksāt</h2>
+         ${paymentHtml}
+         <p style="margin-top:24px">Ja ir jautājumi, vienkārši atbildi uz šo e-pastu.</p>`
+    );
+
+    const lines = order.items.map((item) => `${item.name} × ${item.qty}: ${euro(item.priceCents * item.qty)}`);
+    const plain = [
+        `Sveiki, ${order.name}!`,
+        "",
+        `Esam saņēmuši tavu pasūtījumu ${number}.`,
+        "",
+        ...lines,
+        `Kopā: ${euro(order.totalCents)}`,
+        deliveryText(order),
+        "",
+        "Kā samaksāt:",
+        paymentText,
+        "",
+        "Ja ir jautājumi, vienkārši atbildi uz šo e-pastu.",
+        "Boredom Kit",
+    ].join("\n");
+
+    return {
+        to: order.email,
+        replyTo: SHOP.teamEmail,
+        subject: `Paldies par pasūtījumu ${number}!`,
+        html,
+        text: plain,
+    };
+}
+
+export function buildTeamEmail(order, number) {
+    const html = layout(
+        `Jauns pasūtījums ${number}`,
+        `${itemsTable(order)}
+         <p style="margin:4px 0">Vārds: <strong>${escapeHtml(order.name)}</strong></p>
+         <p style="margin:4px 0">E-pasts: <strong>${escapeHtml(order.email)}</strong></p>
+         <p style="margin:4px 0">Tālrunis: <strong>${escapeHtml(order.phone)}</strong></p>
+         <p style="margin:4px 0">${escapeHtml(deliveryText(order))}</p>
+         ${order.comment ? `<p style="margin:12px 0 4px">Komentārs:</p><p style="margin:4px 0;white-space:pre-wrap">${escapeHtml(order.comment)}</p>` : ""}
+         <p style="margin-top:20px">Atbildot uz šo e-pastu, atbilde aizies tieši pircējam.</p>`
+    );
+
+    const plain = [
+        `Jauns pasūtījums ${number}`,
+        "",
+        ...order.items.map((item) => `${item.name} × ${item.qty}: ${euro(item.priceCents * item.qty)}`),
+        `Kopā: ${euro(order.totalCents)}`,
+        "",
+        `Vārds: ${order.name}`,
+        `E-pasts: ${order.email}`,
+        `Tālrunis: ${order.phone}`,
+        deliveryText(order),
+        order.comment ? `Komentārs: ${order.comment}` : "",
+    ].join("\n");
+
+    return {
+        to: SHOP.teamEmail,
+        replyTo: order.email,
+        subject: `Jauns pasūtījums ${number} - ${order.name}`,
+        html,
+        text: plain,
+    };
+}
+
+async function sendEmail(env, message) {
+    const response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+            Authorization: `Bearer ${env.RESEND_API_KEY}`,
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+            from: SHOP.from,
+            to: [message.to],
+            reply_to: message.replyTo,
+            subject: message.subject,
+            html: message.html,
+            text: message.text,
+        }),
+    });
+    if (!response.ok) {
+        console.error(`Email to ${message.to} failed:`, response.status, await response.text());
+    }
+}
+
+async function sendOrderEmails(env, order, number) {
+    if (!env.RESEND_API_KEY) {
+        console.warn("RESEND_API_KEY is not set, so no emails were sent for", number);
+        return;
+    }
+    const results = await Promise.allSettled([
+        sendEmail(env, buildTeamEmail(order, number)),
+        sendEmail(env, buildCustomerEmail(order, number)),
+    ]);
+    for (const result of results) {
+        if (result.status === "rejected") console.error("Email error:", result.reason);
+    }
+}
+
+async function createOrder(request, env, ctx) {
     const origin = request.headers.get("Origin");
     if (origin && origin !== new URL(request.url).origin) return fail("Nav atļauts.", 403);
 
@@ -103,8 +288,9 @@ async function createOrder(request, env) {
     const { error, order } = validate(body);
     if (error) return fail(error);
 
+    let row;
     try {
-        const row = await env.DB.prepare(
+        row = await env.DB.prepare(
             `INSERT INTO orders (name, email, phone, delivery, parcel_locker, comment, items, total_cents)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?)
              RETURNING id`
@@ -120,21 +306,24 @@ async function createOrder(request, env) {
                 order.totalCents
             )
             .first();
-
-        return json({ orderNumber: orderNumber(row.id), total: order.totalCents / 100 }, 201);
     } catch (err) {
         console.error("Saving order failed:", err);
         return fail("Neizdevās saglabāt pasūtījumu. Mēģini vēlreiz vai raksti uz boredomkitsmu@gmail.com.", 500);
     }
+
+    const number = orderNumber(row.id);
+    ctx.waitUntil(sendOrderEmails(env, order, number));
+
+    return json({ orderNumber: number, total: order.totalCents / 100, payment: paymentInfo() }, 201);
 }
 
 export default {
-    async fetch(request, env) {
+    async fetch(request, env, ctx) {
         const url = new URL(request.url);
 
         if (url.pathname === "/api/orders") {
             if (request.method !== "POST") return fail("Metode nav atļauta.", 405);
-            return createOrder(request, env);
+            return createOrder(request, env, ctx);
         }
 
         if (url.pathname.startsWith("/api/")) return fail("Nav atrasts.", 404);

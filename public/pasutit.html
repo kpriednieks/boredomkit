@@ -38,11 +38,13 @@
                             <p class="lead mb-2">Tava pasūtījuma numurs: <strong id="orderNumber"></strong></p>
                             <p class="mb-4">Apstiprinājums nosūtīts uz tavu e-pastu.</p>
                             <h2 class="h5 fw-bolder">Kā samaksāt</h2>
-
                             <p class="mb-1">Summa: <strong id="orderTotal"></strong></p>
-                            <p class="mb-1">Saņēmējs: <strong>[vārds, uzvārds]</strong></p>
-                            <p class="mb-1">Konts: <strong>[IBAN]</strong></p>
-                            <p class="mb-4">Maksājuma mērķī norādi pasūtījuma numuru.</p>
+                            <div id="paymentDetails" hidden>
+                                <p class="mb-1">Saņēmējs: <strong id="paymentRecipient"></strong></p>
+                                <p class="mb-1">Konts: <strong id="paymentIban"></strong></p>
+                                <p class="mb-4">Maksājuma mērķī norādi pasūtījuma numuru.</p>
+                            </div>
+                            <p class="mb-4" id="paymentPending">Apmaksas informāciju nosūtīsim tev e-pastā.</p>
                             <p class="mb-0">Jautājumi? <a href="mailto:boredomkitsmu@gmail.com">boredomkitsmu@gmail.com</a></p>
                         </div>
                     </div>
