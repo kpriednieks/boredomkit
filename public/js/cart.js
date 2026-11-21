@@ -4,7 +4,7 @@
     const PRODUCTS = {
         "boredom-kit": {
             name: "Boredom Kit",
-            price: 0,
+            price: 15.99,
             image: "assets/kit.jpg",
         },
     };
@@ -162,7 +162,16 @@
 
     function render() {
         const badge = document.getElementById("cartCount");
-        if (badge) badge.textContent = String(count());
+        if (badge) {
+            const next = String(count());
+            if (badge.dataset.ready && badge.textContent !== next) {
+                badge.classList.remove("bump");
+                void badge.offsetWidth;
+                badge.classList.add("bump");
+            }
+            badge.textContent = next;
+            badge.dataset.ready = "1";
+        }
 
         document.querySelectorAll("[data-price-for]").forEach((node) => {
             const product = PRODUCTS[node.dataset.priceFor];
@@ -176,7 +185,7 @@
     document.addEventListener("DOMContentLoaded", () => {
         document.querySelectorAll("[data-product-id]").forEach((button) => {
             button.addEventListener("click", () => {
-                const input = document.getElementById("inputQuantity");
+                const input = button.dataset.qtyInput ? document.getElementById(button.dataset.qtyInput) : null;
                 const qty = clampQty(input ? input.value : 1) || 1;
                 add(button.dataset.productId, qty);
                 if (input) input.value = 1;

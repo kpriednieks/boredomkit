@@ -1,5 +1,5 @@
 const PRODUCTS = {
-    "boredom-kit": { name: "Boredom Kit", priceCents: 0 },
+    "boredom-kit": { name: "Boredom Kit", priceCents: 1599 },
 };
 
 const SHOP = {
