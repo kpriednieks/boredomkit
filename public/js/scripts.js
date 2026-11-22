@@ -46,6 +46,28 @@
         items.forEach((item) => observer.observe(item));
     }
 
+    const video = document.getElementById("kitVideo");
+    if (video) {
+        if (reduceMotion || !("IntersectionObserver" in window)) {
+            video.controls = true;
+            video.preload = "metadata";
+        } else {
+            const videoWatcher = new IntersectionObserver((entries) => {
+                for (const entry of entries) {
+                    if (entry.isIntersecting) {
+                        const playing = video.play();
+                        if (playing && playing.catch) playing.catch(() => {
+                            video.controls = true;
+                        });
+                    } else {
+                        video.pause();
+                    }
+                }
+            }, { threshold: 0.25 });
+            videoWatcher.observe(video);
+        }
+    }
+
     const dogSpot = document.getElementById("dogSpot");
     if (dogSpot) {
         const LINKS = 5;
