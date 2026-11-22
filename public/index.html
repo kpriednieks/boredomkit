@@ -6,6 +6,18 @@
         <meta name="description" content="Boredom Kit - krāsaina fidget kastīte ar četriem dažādiem fidgetiem, kas palīdz nodarbināt rokas un vieglāk koncentrēties. Skolēnu mācību uzņēmums no Profesionālās vidusskolas “Victoria”." />
         <meta name="theme-color" content="#ffffff" />
         <title>Boredom Kit - atrodi savu fokusu</title>
+        <link rel="canonical" href="https://boredomkit.lv/" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Boredom Kit" />
+        <meta property="og:locale" content="lv_LV" />
+        <meta property="og:url" content="https://boredomkit.lv/" />
+        <meta property="og:title" content="Boredom Kit - atrodi savu fokusu" />
+        <meta property="og:description" content="Krāsaina fidget kastīte ar četriem dažādiem fidgetiem, kas palīdz nodarbināt rokas un vieglāk koncentrēties." />
+        <meta property="og:image" content="https://boredomkit.lv/assets/og-image.jpg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="Boredom Kit kastīte ar četriem fidgetiem, cena 15,99 €" />
+        <meta name="twitter:card" content="summary_large_image" />
         <link rel="icon" type="image/png" href="assets/favicon.png" />
         <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -60,8 +72,12 @@
             </section>
 
             <section class="bk-band" aria-label="Mūsu moto">
-                <div class="bk-wrap">
+                <div class="bk-wrap bk-band-inner">
                     <p class="bk-band-text" data-reveal>When everything is too much, find your focus.</p>
+                    <div class="bk-dog-spot" id="dogSpot">
+                        <p class="bk-dog-hint" id="dogHint" hidden>Satver sunīti un pavelc</p>
+                        <button class="bk-dog-call" id="dogCall" type="button" hidden>Saukt sunīti atpakaļ</button>
+                    </div>
                 </div>
             </section>
 
@@ -83,8 +99,8 @@
                         </li>
                         <li class="bk-tile" data-reveal>
                             <div class="bk-tile-media" style="--tile: #ffe3cf"><i class="bi-printer"></i></div>
-                            <h3>3D printēts dzīvnieciņš</h3>
-                            <p>Kustīgs, locāms dzīvnieciņš, izgatavots ar 3D printeri.</p>
+                            <h3>3D printēts sunītis</h3>
+                            <p>Kustīgs, locāms sunītis, izgatavots ar 3D printeri.</p>
                         </li>
                         <li class="bk-tile" data-reveal>
                             <div class="bk-tile-media" style="--tile: #ecebf0"><i class="bi-toggle2-on"></i></div>
@@ -192,6 +208,14 @@
             </div>
             <p class="bk-footer-small">&copy; 2026 Boredom Kit</p>
         </footer>
+
+        <div class="bk-sticky-buy" id="stickyBuy">
+            <div class="bk-sticky-info">
+                <span class="bk-sticky-name">Boredom Kit</span>
+                <span class="bk-sticky-price" data-price-for="boredom-kit">€ -</span>
+            </div>
+            <button class="btn btn-outline-dark" type="button" data-product-id="boredom-kit" tabindex="-1">Pievienot grozam</button>
+        </div>
 
         <div class="offcanvas offcanvas-end" tabindex="-1" id="cartPanel" aria-labelledby="cartPanelLabel">
             <div class="offcanvas-header">
