@@ -55,6 +55,10 @@ h1, h2, h3, h4, h5, h6,
   padding-right: clamp(16px, 4vw, 48px);
 }
 
+.bk-wrap-full {
+  max-width: none;
+}
+
 .navbar,
 .navbar.bg-light {
   --bs-navbar-color: var(--bk-ink);
@@ -735,6 +739,34 @@ footer.bg-dark {
 }
 
 @media (max-width: 575.98px) {
+  .bk-cart-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .bk-cart-btn {
+    position: relative;
+    padding: 0.5rem;
+  }
+
+  .bk-cart-btn i {
+    font-size: 1.35rem;
+  }
+
+  .bk-cart-count {
+    position: absolute;
+    top: 0;
+    right: -0.2rem;
+    min-width: 1.15rem;
+    height: 1.15rem;
+    padding: 0 0.25rem;
+    font-size: 0.6875rem;
+  }
+
   .navbar-brand img {
     height: 40px;
   }
