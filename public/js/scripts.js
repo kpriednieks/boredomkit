@@ -241,10 +241,6 @@
         };
 
         const render = () => {
-            if (Math.abs(facing - flip) > 0.001) {
-                flip += (facing - flip) * 0.2;
-                if (Math.abs(facing - flip) < 0.01) flip = facing;
-            }
             const place = (el, x, y, ox, oy, angle) => {
                 el.style.transform = `translate(${x - ox}px, ${y - oy}px) rotate(${angle}rad) scale(1, ${flip})`;
             };
@@ -265,7 +261,7 @@
             if (callButton) callButton.hidden = !away;
         };
 
-        const step = () => {
+        const simulate = () => {
             const width = layer.clientWidth;
             const margin = 24 * scale;
             const gravity = 0.55 * scale;
@@ -382,6 +378,10 @@
             }
 
             stepTurn();
+            if (Math.abs(facing - flip) > 0.001) {
+                flip += (facing - flip) * 0.2;
+                if (Math.abs(facing - flip) < 0.01) flip = facing;
+            }
 
             let motion = 0;
             points.forEach((pt) => {
@@ -439,23 +439,40 @@
                 }
             }
 
-            render();
-            updateCall();
-
             const settled = grabbed < 0 && !homing && !turn && motion < 0.04 && Math.abs(flip - facing) < 0.01 && (floor === null || isUpright());
             restFrames = settled ? restFrames + 1 : 0;
+        };
+
+        const STEP_MS = 1000 / 60;
+        let lastTime = 0;
+        let carry = 0;
+
+        const frame = (now) => {
+            carry += Math.min(now - lastTime, 100);
+            lastTime = now;
+            let steps = 0;
+            while (carry >= STEP_MS && steps < 6) {
+                simulate();
+                carry -= STEP_MS;
+                steps += 1;
+            }
+            if (steps === 6) carry = 0;
+            render();
+            updateCall();
             if (restFrames > 30) {
                 running = false;
                 return;
             }
-            window.requestAnimationFrame(step);
+            window.requestAnimationFrame(frame);
         };
 
         const start = () => {
             restFrames = 0;
             if (!running) {
                 running = true;
-                window.requestAnimationFrame(step);
+                lastTime = performance.now();
+                carry = STEP_MS;
+                window.requestAnimationFrame(frame);
             }
         };
 
