@@ -73,22 +73,13 @@
                                 <div class="invalid-feedback">Lūdzu, ieraksti tālruņa numuru, piemēram, 20 000 000.</div>
                             </div>
 
-                            <h2 class="h5 bk-h mb-3">Saņemšana</h2>
-
-                            <div class="form-check mb-2">
-                                <input class="form-check-input" type="radio" name="delivery" id="deliveryPickup" value="pickup" checked />
-                                <label class="form-check-label" for="deliveryPickup">
-                                    Saņemšu skolā - Profesionālā vidusskola “Victoria”, Meža iela 3, Rīga
-                                </label>
-                            </div>
-                            <div class="form-check mb-3">
-                                <input class="form-check-input" type="radio" name="delivery" id="deliveryParcel" value="parcel" />
-                                <label class="form-check-label" for="deliveryParcel">Uz pakomātu</label>
-                            </div>
-                            <div class="mb-4" id="parcelField" hidden>
-                                <label class="form-label" for="parcelLocker">Pakomāts (nosaukums vai adrese)</label>
-                                <input class="form-control" id="parcelLocker" name="parcelLocker" type="text" maxlength="200" />
-                                <div class="invalid-feedback">Lūdzu, norādi pakomātu.</div>
+                            <h2 class="h5 bk-h mb-3">Piegāde</h2>
+                            <div class="mb-4">
+                                <label class="form-label" for="parcelLocker">Omniva pakomāts</label>
+                                <input class="form-control" id="parcelLocker" name="parcelLocker" type="text" list="lockerList" maxlength="200" autocomplete="off" placeholder="Sāc rakstīt pilsētu vai veikalu" required />
+                                <datalist id="lockerList"></datalist>
+                                <input type="hidden" id="lockerId" name="lockerId" />
+                                <div class="invalid-feedback" id="lockerError">Lūdzu, izvēlies Omniva pakomātu no saraksta.</div>
                             </div>
 
                             <div class="mb-4">

@@ -36,17 +36,38 @@
         show(items.length ? "orderState" : "emptyState");
     }
 
-    function setupDelivery() {
-        const parcelField = $("parcelField");
-        const parcelInput = $("parcelLocker");
-        document.querySelectorAll('input[name="delivery"]').forEach((radio) => {
-            radio.addEventListener("change", () => {
-                const parcel = $("deliveryParcel").checked;
-                parcelField.hidden = !parcel;
-                parcelInput.required = parcel;
-                if (!parcel) parcelInput.value = "";
+    let lockers = null;
+
+    function matchLocker() {
+        const input = $("parcelLocker");
+        const value = input.value.trim().toLowerCase();
+        const locker = lockers ? lockers.find((l) => l.label.toLowerCase() === value) : null;
+        $("lockerId").value = locker ? locker.id : "";
+        input.setCustomValidity(lockers && !locker ? "Izvēlies pakomātu no saraksta." : "");
+    }
+
+    async function setupLockers() {
+        const input = $("parcelLocker");
+        input.addEventListener("input", matchLocker);
+        input.addEventListener("change", matchLocker);
+        try {
+            const response = await fetch("/api/lockers");
+            if (!response.ok) throw new Error(String(response.status));
+            const list = await response.json();
+            if (!Array.isArray(list) || !list.length) throw new Error("empty");
+            lockers = list;
+            const options = list.map((l) => {
+                const option = document.createElement("option");
+                option.value = l.label;
+                return option;
             });
-        });
+            $("lockerList").replaceChildren(...options);
+        } catch {
+            lockers = null;
+            input.placeholder = "Pakomāta nosaukums vai adrese";
+            $("lockerError").textContent = "Lūdzu, norādi Omniva pakomātu.";
+        }
+        matchLocker();
     }
 
     function setBusy(busy) {
@@ -65,6 +86,7 @@
         const form = event.target;
         $("formError").hidden = true;
 
+        matchLocker();
         form.classList.add("was-validated");
         if (!form.checkValidity()) {
             const firstInvalid = form.querySelector(":invalid");
@@ -84,7 +106,7 @@
             name: f.namedItem("name").value.trim(),
             email: f.namedItem("email").value.trim(),
             phone: f.namedItem("phone").value.trim(),
-            delivery: f.namedItem("delivery").value,
+            lockerId: f.namedItem("lockerId").value,
             parcelLocker: f.namedItem("parcelLocker").value.trim(),
             comment: f.namedItem("comment").value.trim(),
             newsletter: f.namedItem("newsletter").checked,
@@ -115,6 +137,7 @@
             $("paymentPending").hidden = hasPayment;
             cart.clear();
             form.reset();
+            form.classList.remove("was-validated");
             show("successState");
         } catch {
             showError("Nav savienojuma ar serveri. Pārbaudi internetu un mēģini vēlreiz.");
@@ -124,7 +147,7 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-        setupDelivery();
+        setupLockers();
         renderSummary();
         $("orderForm").addEventListener("submit", submit);
     });

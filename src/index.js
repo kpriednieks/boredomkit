@@ -7,7 +7,6 @@ const SHOP = {
     from: "Boredom Kit <pasutijumi@boredomkit.lv>",
     teamEmail: "boredomkitsmu@gmail.com",
     contactEmail: "boredomkit26@gmail.com",
-    pickupPlace: "Profesionālā vidusskola “Victoria”, Meža iela 3, Rīga",
     paymentRecipient: "NIKOLE NOVIKOVA",
     paymentIban: "LV41HABA0551045579579",
 };
@@ -15,6 +14,8 @@ const SHOP = {
 const MAX_QTY = 20;
 const MAX_BODY = 10000;
 const KEEP_ORDERS = "-2 years";
+const OMNIVA_URL = "https://www.omniva.ee/locations.json";
+const LOCKERS_TTL = 6 * 60 * 60 * 1000;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_RE = /^[0-9+ ()\-]{8,20}$/;
 
@@ -60,10 +61,39 @@ function paymentInfo() {
 }
 
 function deliveryText(order) {
-    return order.delivery === "parcel" ? `Pakomāts: ${order.parcelLocker}` : `Saņemšana skolā: ${SHOP.pickupPlace}`;
+    return `Omniva pakomāts: ${order.parcelLocker}`;
 }
 
-function validate(body) {
+let lockersCache = { at: 0, list: null };
+
+function lockerLabel(name, city) {
+    return city && !name.includes(city) ? `${name}, ${city}` : name;
+}
+
+async function omnivaLockers() {
+    if (lockersCache.list && Date.now() - lockersCache.at < LOCKERS_TTL) return lockersCache.list;
+    try {
+        const response = await fetch(OMNIVA_URL, { cf: { cacheTtl: 21600, cacheEverything: true } });
+        if (!response.ok) throw new Error(`Omniva ${response.status}`);
+        const data = await response.json();
+        const list = data
+            .filter((l) => l && l.A0_NAME === "LV" && Number(l.TYPE) === 0 && l.ZIP && l.NAME)
+            .map((l) => {
+                const city = String(l.A2_NAME || l.A1_NAME || "").trim();
+                const name = String(l.NAME).trim();
+                return { id: String(l.ZIP), label: lockerLabel(name, city), city };
+            })
+            .sort((a, b) => a.city.localeCompare(b.city, "lv") || a.label.localeCompare(b.label, "lv"));
+        if (!list.length) throw new Error("Omniva list is empty");
+        lockersCache = { at: Date.now(), list };
+        return list;
+    } catch (err) {
+        console.error("Loading Omniva lockers failed:", err);
+        return lockersCache.list;
+    }
+}
+
+function validate(body, lockers) {
     if (!body || typeof body !== "object") return { error: "Nederīgs pieprasījums." };
 
     if (text(body.website, 200)) return { error: "Neizdevās nosūtīt pasūtījumu." };
@@ -91,24 +121,32 @@ function validate(body) {
     const name = text(body.name, 100);
     const email = text(body.email, 200);
     const phone = text(body.phone, 20);
-    const delivery = body.delivery === "parcel" ? "parcel" : body.delivery === "pickup" ? "pickup" : "";
-    const parcelLocker = text(body.parcelLocker, 200);
+    const lockerId = text(body.lockerId, 20);
+    const typedLocker = text(body.parcelLocker, 200);
     const comment = text(body.comment, 500);
     const newsletter = body.newsletter === true;
 
     if (name.length < 2) return { error: "Lūdzu, ieraksti savu vārdu un uzvārdu." };
     if (!EMAIL_RE.test(email)) return { error: "Lūdzu, ieraksti derīgu e-pasta adresi." };
     if (!PHONE_RE.test(phone)) return { error: "Lūdzu, ieraksti derīgu tālruņa numuru." };
-    if (!delivery) return { error: "Lūdzu, izvēlies saņemšanas veidu." };
-    if (delivery === "parcel" && parcelLocker.length < 3) return { error: "Lūdzu, norādi pakomātu." };
+
+    let parcelLocker;
+    if (lockers) {
+        const locker = lockers.find((l) => l.id === lockerId);
+        if (!locker) return { error: "Lūdzu, izvēlies Omniva pakomātu no saraksta." };
+        parcelLocker = `${locker.label} (${locker.id})`;
+    } else {
+        if (typedLocker.length < 3) return { error: "Lūdzu, norādi Omniva pakomātu." };
+        parcelLocker = typedLocker;
+    }
 
     return {
         order: {
             name,
             email,
             phone,
-            delivery,
-            parcelLocker: delivery === "parcel" ? parcelLocker : null,
+            delivery: "omniva",
+            parcelLocker,
             comment: comment || null,
             newsletter,
             items,
@@ -291,7 +329,7 @@ async function createOrder(request, env, ctx) {
         return fail("Nederīgs pieprasījums.");
     }
 
-    const { error, order } = validate(body);
+    const { error, order } = validate(body, await omnivaLockers());
     if (error) return fail(error);
 
     let row;
@@ -331,6 +369,18 @@ export default {
         if (url.pathname === "/api/orders") {
             if (request.method !== "POST") return fail("Metode nav atļauta.", 405);
             return createOrder(request, env, ctx);
+        }
+
+        if (url.pathname === "/api/lockers") {
+            if (request.method !== "GET") return fail("Metode nav atļauta.", 405);
+            const lockers = await omnivaLockers();
+            if (!lockers) return fail("Neizdevās ielādēt pakomātu sarakstu.", 502);
+            return new Response(JSON.stringify(lockers.map(({ id, label }) => ({ id, label }))), {
+                headers: {
+                    "Content-Type": "application/json; charset=utf-8",
+                    "Cache-Control": "public, max-age=3600",
+                },
+            });
         }
 
         if (url.pathname.startsWith("/api/")) return fail("Nav atrasts.", 404);
