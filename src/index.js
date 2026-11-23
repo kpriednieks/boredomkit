@@ -6,13 +6,15 @@ const SHOP = {
     name: "Boredom Kit",
     from: "Boredom Kit <pasutijumi@boredomkit.lv>",
     teamEmail: "boredomkitsmu@gmail.com",
+    contactEmail: "boredomkit26@gmail.com",
     pickupPlace: "Profesionālā vidusskola “Victoria”, Meža iela 3, Rīga",
-    paymentRecipient: "",
-    paymentIban: "",
+    paymentRecipient: "NIKOLE NOVIKOVA",
+    paymentIban: "LV41HABA0551045579579",
 };
 
 const MAX_QTY = 20;
 const MAX_BODY = 10000;
+const KEEP_ORDERS = "-2 years";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_RE = /^[0-9+ ()\-]{8,20}$/;
 
@@ -92,6 +94,7 @@ function validate(body) {
     const delivery = body.delivery === "parcel" ? "parcel" : body.delivery === "pickup" ? "pickup" : "";
     const parcelLocker = text(body.parcelLocker, 200);
     const comment = text(body.comment, 500);
+    const newsletter = body.newsletter === true;
 
     if (name.length < 2) return { error: "Lūdzu, ieraksti savu vārdu un uzvārdu." };
     if (!EMAIL_RE.test(email)) return { error: "Lūdzu, ieraksti derīgu e-pasta adresi." };
@@ -107,6 +110,7 @@ function validate(body) {
             delivery,
             parcelLocker: delivery === "parcel" ? parcelLocker : null,
             comment: comment || null,
+            newsletter,
             items,
             totalCents,
         },
@@ -142,7 +146,7 @@ function layout(title, body) {
         ${body}
         <p style="margin-top:32px;font-size:13px;color:#7a6a88">
             Boredom Kit · Skolēnu mācību uzņēmums · Profesionālā vidusskola “Victoria”<br>
-            <a href="mailto:${SHOP.teamEmail}" style="color:#7b2fd6">${SHOP.teamEmail}</a>
+            <a href="mailto:${SHOP.contactEmail}" style="color:#7b2fd6">${SHOP.contactEmail}</a>
         </p>
     </div>
 </body>
@@ -191,7 +195,7 @@ export function buildCustomerEmail(order, number) {
 
     return {
         to: order.email,
-        replyTo: SHOP.teamEmail,
+        replyTo: SHOP.contactEmail,
         subject: `Paldies par pasūtījumu ${number}!`,
         html,
         text: plain,
@@ -206,6 +210,7 @@ export function buildTeamEmail(order, number) {
          <p style="margin:4px 0">E-pasts: <strong>${escapeHtml(order.email)}</strong></p>
          <p style="margin:4px 0">Tālrunis: <strong>${escapeHtml(order.phone)}</strong></p>
          <p style="margin:4px 0">${escapeHtml(deliveryText(order))}</p>
+         <p style="margin:4px 0">Jaunumi e-pastā: <strong>${order.newsletter ? "Jā" : "Nē"}</strong></p>
          ${order.comment ? `<p style="margin:12px 0 4px">Komentārs:</p><p style="margin:4px 0;white-space:pre-wrap">${escapeHtml(order.comment)}</p>` : ""}
          <p style="margin-top:20px">Atbildot uz šo e-pastu, atbilde aizies tieši pircējam.</p>`
     );
@@ -220,6 +225,7 @@ export function buildTeamEmail(order, number) {
         `E-pasts: ${order.email}`,
         `Tālrunis: ${order.phone}`,
         deliveryText(order),
+        `Jaunumi e-pastā: ${order.newsletter ? "Jā" : "Nē"}`,
         order.comment ? `Komentārs: ${order.comment}` : "",
     ].join("\n");
 
@@ -291,8 +297,8 @@ async function createOrder(request, env, ctx) {
     let row;
     try {
         row = await env.DB.prepare(
-            `INSERT INTO orders (name, email, phone, delivery, parcel_locker, comment, items, total_cents)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            `INSERT INTO orders (name, email, phone, delivery, parcel_locker, comment, newsletter, items, total_cents)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
              RETURNING id`
         )
             .bind(
@@ -302,13 +308,14 @@ async function createOrder(request, env, ctx) {
                 order.delivery,
                 order.parcelLocker,
                 order.comment,
+                order.newsletter ? 1 : 0,
                 JSON.stringify(order.items),
                 order.totalCents
             )
             .first();
     } catch (err) {
         console.error("Saving order failed:", err);
-        return fail("Neizdevās saglabāt pasūtījumu. Mēģini vēlreiz vai raksti uz boredomkitsmu@gmail.com.", 500);
+        return fail(`Neizdevās saglabāt pasūtījumu. Mēģini vēlreiz vai raksti uz ${SHOP.contactEmail}.`, 500);
     }
 
     const number = orderNumber(row.id);
@@ -329,5 +336,11 @@ export default {
         if (url.pathname.startsWith("/api/")) return fail("Nav atrasts.", 404);
 
         return env.ASSETS.fetch(request);
+    },
+
+    async scheduled(controller, env, ctx) {
+        ctx.waitUntil(
+            env.DB.prepare("DELETE FROM orders WHERE created_at < datetime('now', ?)").bind(KEEP_ORDERS).run()
+        );
     },
 };

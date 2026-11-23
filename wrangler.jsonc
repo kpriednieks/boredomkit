@@ -10,9 +10,12 @@
     {
       "binding": "DB",
       "database_name": "boredomkit-db",
-      "database_id": "PASTE-DATABASE-ID-HERE"
+      "database_id": "6f476501-c864-4224-a976-87b11c8b3b09"
     }
   ],
+  "triggers": {
+    "crons": ["17 3 * * *"]
+  },
   "observability": {
     "enabled": true
   }

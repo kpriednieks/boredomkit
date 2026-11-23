@@ -87,6 +87,7 @@
             delivery: f.namedItem("delivery").value,
             parcelLocker: f.namedItem("parcelLocker").value.trim(),
             comment: f.namedItem("comment").value.trim(),
+            newsletter: f.namedItem("newsletter").checked,
             website: f.namedItem("website").value,
         };
 
@@ -100,7 +101,7 @@
             const data = await response.json().catch(() => ({}));
 
             if (!response.ok) {
-                showError(data.error || "Neizdevās nosūtīt pasūtījumu. Mēģini vēlreiz vai raksti uz boredomkitsmu@gmail.com.");
+                showError(data.error || "Neizdevās nosūtīt pasūtījumu. Mēģini vēlreiz vai raksti uz boredomkit26@gmail.com.");
                 return;
             }
 
