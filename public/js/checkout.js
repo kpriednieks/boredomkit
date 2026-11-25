@@ -36,6 +36,54 @@
         show(items.length ? "orderState" : "emptyState");
     }
 
+    function formatIban(iban) {
+        return iban.replace(/\s+/g, "").replace(/(.{4})/g, "$1 ").trim();
+    }
+
+    async function copyText(text) {
+        try {
+            await navigator.clipboard.writeText(text);
+            return true;
+        } catch {
+            const area = document.createElement("textarea");
+            area.value = text;
+            area.setAttribute("readonly", "");
+            area.style.position = "fixed";
+            area.style.opacity = "0";
+            document.body.append(area);
+            area.select();
+            let ok = false;
+            try {
+                ok = document.execCommand("copy");
+            } catch {}
+            area.remove();
+            return ok;
+        }
+    }
+
+    function setupCopyButtons() {
+        document.querySelectorAll("[data-copy]").forEach((button) => {
+            const label = button.querySelector("span");
+            const icon = button.querySelector("i");
+            let timer;
+            button.addEventListener("click", async () => {
+                const source = $(button.dataset.copy);
+                const text = source.dataset.value || source.textContent.trim();
+                if (!text) return;
+                const ok = await copyText(text);
+                label.textContent = ok ? "Nokopēts" : "Neizdevās";
+                icon.className = ok ? "bi-check2" : "bi-x";
+                button.classList.toggle("is-done", ok);
+                clearTimeout(timer);
+                timer = setTimeout(() => {
+                    label.textContent = "Kopēt";
+                    icon.className = "bi-copy";
+                    button.classList.remove("is-done");
+                }, 1800);
+            });
+        });
+    }
+
     let lockers = null;
 
     function matchLocker() {
@@ -132,8 +180,11 @@
             const payment = data.payment || {};
             const hasPayment = Boolean(payment.recipient && payment.iban);
             $("paymentRecipient").textContent = payment.recipient || "";
-            $("paymentIban").textContent = payment.iban || "";
-            $("paymentDetails").hidden = !hasPayment;
+            $("paymentIban").textContent = payment.iban ? formatIban(payment.iban) : "";
+            $("paymentIban").dataset.value = (payment.iban || "").replace(/\s+/g, "");
+            $("paymentReference").textContent = data.orderNumber || "";
+            document.querySelectorAll("[data-payment-row]").forEach((row) => (row.hidden = !hasPayment));
+            $("paymentIntro").hidden = !hasPayment;
             $("paymentPending").hidden = hasPayment;
             cart.clear();
             form.reset();
@@ -148,6 +199,7 @@
 
     document.addEventListener("DOMContentLoaded", () => {
         setupLockers();
+        setupCopyButtons();
         renderSummary();
         $("orderForm").addEventListener("submit", submit);
     });

@@ -38,12 +38,25 @@
                             <p class="lead mb-2">Tava pasūtījuma numurs: <strong id="orderNumber"></strong></p>
                             <p class="mb-4">Apstiprinājums nosūtīts uz tavu e-pastu.</p>
                             <h2 class="h5 bk-h">Kā samaksāt</h2>
-                            <p class="mb-1">Summa: <strong id="orderTotal"></strong></p>
-                            <div id="paymentDetails" hidden>
-                                <p class="mb-1">Saņēmējs: <strong id="paymentRecipient"></strong></p>
-                                <p class="mb-1">Konts: <strong id="paymentIban"></strong></p>
-                                <p class="mb-4">Maksājuma mērķī norādi pasūtījuma numuru.</p>
-                            </div>
+                            <p class="mb-1" id="paymentIntro" hidden>Pārskaiti summu uz šo kontu un maksājuma mērķī norādi pasūtījuma numuru.</p>
+                            <dl class="bk-pay-list mb-4">
+                                <div class="bk-pay-row">
+                                    <dt>Summa</dt>
+                                    <dd><strong id="orderTotal"></strong></dd>
+                                </div>
+                                <div class="bk-pay-row" data-payment-row hidden>
+                                    <dt>Saņēmējs</dt>
+                                    <dd><strong id="paymentRecipient"></strong><button class="bk-copy" type="button" data-copy="paymentRecipient"><i class="bi-copy"></i><span>Kopēt</span></button></dd>
+                                </div>
+                                <div class="bk-pay-row" data-payment-row hidden>
+                                    <dt>Konts</dt>
+                                    <dd><strong id="paymentIban"></strong><button class="bk-copy" type="button" data-copy="paymentIban"><i class="bi-copy"></i><span>Kopēt</span></button></dd>
+                                </div>
+                                <div class="bk-pay-row" data-payment-row hidden>
+                                    <dt>Maksājuma mērķis</dt>
+                                    <dd><strong id="paymentReference"></strong><button class="bk-copy" type="button" data-copy="paymentReference"><i class="bi-copy"></i><span>Kopēt</span></button></dd>
+                                </div>
+                            </dl>
                             <p class="mb-4" id="paymentPending">Apmaksas informāciju nosūtīsim tev e-pastā.</p>
                             <p class="mb-0">Jautājumi? <a href="mailto:boredomkit26@gmail.com">boredomkit26@gmail.com</a></p>
                         </div>
