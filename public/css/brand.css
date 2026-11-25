@@ -527,6 +527,13 @@ h1, h2, h3, h4, h5, h6,
   gap: 1.25rem;
 }
 
+.bk-carousel-note {
+  margin: 1rem 0 0;
+  text-align: center;
+  font-size: 0.9375rem;
+  color: var(--bk-muted);
+}
+
 .bk-carousel-arrow {
   display: grid;
   place-items: center;
@@ -638,7 +645,6 @@ h1, h2, h3, h4, h5, h6,
   border-radius: 50%;
   background-color: var(--ball, #f6b9cd);
   background-image:
-    radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.75) 0 9%, transparent 10%),
     radial-gradient(circle at 22% 60%, #ffffff 0 1.4%, transparent 2%),
     radial-gradient(circle at 48% 44%, #ffffff 0 1.2%, transparent 1.8%),
     radial-gradient(circle at 66% 30%, #ffffff 0 1.4%, transparent 2%),
