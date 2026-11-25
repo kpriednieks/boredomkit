@@ -5,7 +5,7 @@ const PRODUCTS = {
 const SHOP = {
     name: "Boredom Kit",
     from: "Boredom Kit <pasutijumi@boredomkit.lv>",
-    teamEmail: "boredomkitsmu@gmail.com",
+    teamEmails: ["boredomkit26@gmail.com", "boredomkitsmu@gmail.com"],
     contactEmail: "boredomkit26@gmail.com",
     paymentRecipient: "NIKOLE NOVIKOVA",
     paymentIban: "LV41HABA0551045579579",
@@ -268,7 +268,7 @@ export function buildTeamEmail(order, number) {
     ].join("\n");
 
     return {
-        to: SHOP.teamEmail,
+        to: SHOP.teamEmails,
         replyTo: order.email,
         subject: `Jauns pasūtījums ${number} - ${order.name}`,
         html,
@@ -285,7 +285,7 @@ async function sendEmail(env, message) {
         },
         body: JSON.stringify({
             from: SHOP.from,
-            to: [message.to],
+            to: [].concat(message.to),
             reply_to: message.replyTo,
             subject: message.subject,
             html: message.html,
