@@ -1,14 +1,15 @@
 const PRODUCTS = {
-    "boredom-kit": { name: "Boredom Kit", priceCents: 1599 },
+    "boredom-kit": { name: "Boredom Kit", priceCents: 1699 },
 };
 
 const SHOP = {
     name: "Boredom Kit",
     from: "Boredom Kit <pasutijumi@boredomkit.lv>",
-    teamEmails: ["boredomkit26@gmail.com", "boredomkitsmu@gmail.com"],
+    teamEmails: ["boredomkitsmu@gmail.com"],
     contactEmail: "boredomkit26@gmail.com",
     paymentRecipient: "NIKOLE NOVIKOVA",
     paymentIban: "LV41HABA0551045579579",
+    paymentBic: "HABALV22",
 };
 
 const MAX_QTY = 20;
@@ -57,7 +58,7 @@ export function orderNumber(id) {
 
 function paymentInfo() {
     if (!SHOP.paymentRecipient || !SHOP.paymentIban) return null;
-    return { recipient: SHOP.paymentRecipient, iban: SHOP.paymentIban };
+    return { recipient: SHOP.paymentRecipient, iban: SHOP.paymentIban, bic: SHOP.paymentBic };
 }
 
 function deliveryText(order) {

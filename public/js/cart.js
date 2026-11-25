@@ -4,7 +4,7 @@
     const PRODUCTS = {
         "boredom-kit": {
             name: "Boredom Kit",
-            price: 15.99,
+            price: 16.99,
             image: "assets/kit.jpg",
         },
     };

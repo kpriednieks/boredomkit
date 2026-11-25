@@ -36,6 +36,51 @@
         show(items.length ? "orderState" : "emptyState");
     }
 
+    const QR_LIB = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js";
+
+    function loadQrLib() {
+        if (window.qrcode) return Promise.resolve(window.qrcode);
+        return new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = QR_LIB;
+            script.onload = () => (window.qrcode ? resolve(window.qrcode) : reject(new Error("qrcode missing")));
+            script.onerror = reject;
+            document.head.append(script);
+        });
+    }
+
+    function epcPayload(payment, amount, reference) {
+        return [
+            "BCD",
+            "002",
+            "1",
+            "SCT",
+            payment.bic || "",
+            payment.recipient.slice(0, 70),
+            payment.iban.replace(/\s+/g, ""),
+            `EUR${amount.toFixed(2)}`,
+            "",
+            "",
+            reference.slice(0, 140),
+        ].join("\n");
+    }
+
+    async function showPaymentQr(payment, amount, reference) {
+        const box = $("paymentQrBox");
+        if (!box || !(amount > 0)) return;
+        try {
+            const qrcode = await loadQrLib();
+            qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+            const qr = qrcode(0, "M");
+            qr.addData(epcPayload(payment, amount, reference), "Byte");
+            qr.make();
+            $("paymentQr").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true, alt: "Maksājuma QR kods" });
+            box.hidden = false;
+        } catch {
+            box.hidden = true;
+        }
+    }
+
     function formatIban(iban) {
         return iban.replace(/\s+/g, "").replace(/(.{4})/g, "$1 ").trim();
     }
@@ -186,6 +231,8 @@
             document.querySelectorAll("[data-payment-row]").forEach((row) => (row.hidden = !hasPayment));
             $("paymentIntro").hidden = !hasPayment;
             $("paymentPending").hidden = hasPayment;
+            $("paymentQrBox").hidden = true;
+            if (hasPayment) showPaymentQr(payment, Number(data.total) || cart.total(), data.orderNumber || "");
             cart.clear();
             form.reset();
             form.classList.remove("was-validated");
